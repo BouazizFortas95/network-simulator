@@ -1,6 +1,6 @@
 import '@fontsource-variable/readex-pro';
 import './index.css';
-import { Component, lazy, StrictMode, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Component, lazy, StrictMode, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { useGame } from './store/game';
 import { setSound } from './audio/audio';
@@ -25,6 +25,8 @@ function App() {
   const { screen, lang, sound } = useGame(), T = useT(), [gl] = useState(hasWebGL);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = T.ui.title; }, [lang, T]);
   useEffect(() => setSound(sound), [sound]);
+  // Screens share one page, so without this a new one would open as far down as the last one was scrolled.
+  useLayoutEffect(() => { scrollTo(0, 0); }, [screen]);
   if (!gl) return <Crash text={T.ui.webgl} />;
   return <Guard fallback={<Crash text={T.ui.crash} />}><Suspense fallback={<Loading />}>{screen === 'home' && <Home />}{screen === 'list' && <List />}{screen === 'game' && <Game />}{screen === 'academy' && <Academy />}</Suspense></Guard>;
 }
