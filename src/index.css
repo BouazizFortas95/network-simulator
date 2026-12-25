@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+@theme {
+  --font-sans: 'Readex Pro Variable', 'Segoe UI', system-ui, sans-serif;
+  --color-paper: #f6f8f7; --color-card: #ffffff; --color-ink: #17242c; --color-mute: #566770; --color-line: #d3dbdc; --color-wash: #e7eded;
+  /* Cable colours, shared with the 3D room */
+  --color-net: #1760b8; --color-guest: #b9530f; --color-ok: #127a41; --color-bad: #b92c2c; --color-deep: #101c23;
+}
+html, body, #root { height: 100%; overscroll-behavior: none; }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-weight: 350; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { text-wrap: balance; font-weight: 600; }
+[dir='rtl'] h1, [dir='rtl'] h2 { line-height: 1.35; }
+button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: 0.45; }
+:focus-visible { outline: 2.5px solid var(--color-net); outline-offset: 2px; }
+/* Headings and dialogs only receive focus from code, so they need no ring. */
+[tabindex='-1']:focus-visible { outline: none; }
+* { scrollbar-width: thin; scrollbar-color: #a9b6b9 transparent; }
+@layer components {
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-card px-3.5 py-1.5 text-sm font-medium transition-colors hover:border-mute; }
+  .btn-main { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-net px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#0f4f9e]; }
+  .btn-small { @apply inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border border-line bg-card px-2.5 text-[13px] font-medium transition-colors hover:border-mute; }
+  .icon-btn { @apply grid size-10 shrink-0 place-items-center rounded-lg transition-colors hover:bg-wash; }
+  .field { @apply min-h-10 w-full min-w-0 rounded-lg border border-[#a9b6b9] bg-card px-3 text-sm; }
+  .addr { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .field.addr { @apply text-start; }
+}
+[dir='rtl'] .field.addr { text-align: right; }
+.tag { pointer-events: auto; white-space: nowrap; border-radius: 999px; background: rgb(255 255 255 / 0.94); color: var(--color-ink); padding: 2px 9px 3px; font: 500 12px var(--font-sans); box-shadow: 0 1px 4px rgb(16 28 35 / 0.28); }
+.tag-at { position: absolute; left: 0; top: 0; will-change: transform; }
+.tag[data-off='true'] { background: #dfe4e4; color: #6d7b82; text-decoration: line-through; }
+.tag[data-want='true'] { background: #ffd95e; }
+.tag[data-on='true'] { background: var(--color-net); color: #fff; }
+.stopped { display: block; white-space: nowrap; border-radius: 6px; background: var(--color-bad); color: #fff; padding: 3px 9px; font: 600 12px var(--font-sans); translate: 0 26px; animation: rise 0.25s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.rise { animation: rise 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+.game { display: grid; height: 100dvh; grid-template: auto minmax(0, 1fr) minmax(0, 40dvh) / minmax(0, 1fr); grid-template-areas: 'top' 'view' 'panel'; }
+@media (min-width: 860px) { .game { grid-template: auto minmax(0, 1fr) / 344px minmax(0, 1fr); grid-template-areas: 'top top' 'panel view'; } }
