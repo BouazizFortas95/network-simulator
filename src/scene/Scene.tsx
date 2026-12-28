@@ -6,8 +6,8 @@ import type { Net } from '../engine/types';
 import { looping, SPOTS, wifiOf } from '../engine/net';
 import { addresses, addrOf, ping } from '../engine/ping';
 import { focus } from '../engine/goals';
-import { goalOf, useGame, type Anim } from '../store/game';
-import { devName, dicts } from '../i18n';
+import { foundKinds, goalOf, useGame, type Anim } from '../store/game';
+import { devName, dicts, fill } from '../i18n';
 import { B, G, M, mat, R, tex } from './kitlib';
 import { COLOR, curves, DESK_H, labelAt, PLACE, RACK, RACK_W, toneOf, WALL, type Path } from './layout';
 import { DeviceModel } from './Devices';
@@ -107,16 +107,18 @@ function Track() {
   return null;
 }
 function Names({ net }: { net: Net }) {
-  const { lang, sel, s, anim, shot } = useGame(), hot = focus(goalOf(s));
+  const { lang, sel, s, anim, shot } = useGame(), goal = goalOf(s), hot = focus(goal), T = dicts[lang].ui;
+  const known = s && goal?.g === 'find' ? foundKinds(s) : null, hidden = (d: Net['devs'][number]) => !!known && !known.includes(d.kind);
   const lost = shot && !shot.res.ok && anim ? net.devs.find((d) => d.id === anim.stop) : undefined;
   return <div className="pointer-events-none absolute inset-0 overflow-hidden">
-    {net.devs.map((d) => <div key={d.id} className="tag-at" ref={hang(d.id, labelAt(d))}><button type="button" tabIndex={-1} dir="auto" onClick={() => pick(d.id)} className="tag" data-on={sel === d.id} data-want={hot.includes(d.id)} data-off={!d.on}>{devName(lang, d.id)}</button></div>)}
-    {lost && <div key={anim!.id} className="tag-at z-10" ref={hang('lost', labelAt(lost))}><span className="stopped">{dicts[lang].ui.stop}</span></div>}
+    {net.devs.map((d) => <div key={d.id} className="tag-at" ref={hang(d.id, labelAt(d))}><button type="button" tabIndex={-1} dir="auto" onClick={() => pick(d.id)} className="tag" data-on={sel === d.id} data-want={hot.includes(d.id)} data-off={!d.on} data-ask={hidden(d)} aria-label={hidden(d) ? fill(T.unknown, { place: dicts[lang].spot[d.spot] }) : undefined}>{hidden(d) ? (lang === 'ar' ? '؟' : '?') : devName(lang, d.id)}</button></div>)}
+    {lost && <div key={anim!.id} className="tag-at z-10" ref={hang('lost', labelAt(lost))}><span className="stopped">{T.stop}</span></div>}
   </div>;
 }
 /** With a cable in hand, clicking a device with one fitting socket plugs it in directly. */
 function pick(id: string) {
   const g = useGame.getState(); if (g.placing) return;
+  if (goalOf(g.s)?.g === 'find') { g.found(id); return; }
   if (g.cable && g.cable.dev !== id && !/^(switch|router)/.test(id)) { g.port({ dev: id, port: id.startsWith('isp') || (id.startsWith('ont') && g.cable.port === 'fiber') ? 'fiber' : 'lan' }); return; }
   g.set({ sel: id });
 }

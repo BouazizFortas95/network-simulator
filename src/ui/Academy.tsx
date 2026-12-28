@@ -4,6 +4,9 @@ import { broadcast, maskIp, network, sameNet, toNum } from '../engine/ip';
 import { say } from '../i18n';
 import { Icon, LangSwitch, useT } from './common';
 
+/** The general subjects. The other cards belong to one step of the ladder. */
+const TOPICS = ['ip', 'mask', 'gateway', 'dhcp', 'dns', 'switch', 'router', 'nat', 'ap', 'vlan', 'loop', 'ping'];
+
 /** The 32 bits of an address, coloured by the mask. */
 function Bits({ ip, mask }: { ip: string; mask: number }) {
   const n = toNum(ip); if (n === null) return null;
@@ -26,6 +29,6 @@ export default function Academy() {
   const T = useT(), go = useGame((s) => s.go);
   return <main className="mx-auto min-h-dvh max-w-4xl px-5 py-5 sm:px-8"><div className="flex justify-between"><button className="btn -ms-1" onClick={() => go('home')}><Icon n="back" className="size-4.5" />{T.ui.home}</button><LangSwitch /></div>
     <h1 className="mt-7 text-4xl font-semibold">{T.ui.academy}</h1><Explorer />
-    <dl className="mt-8 grid gap-x-10 md:grid-cols-2">{T.topics.map(([name, what, trap]) => <div key={name} className="border-t border-line py-5"><dt className="text-lg font-semibold">{name}</dt><dd className="mt-1 leading-relaxed">{what}</dd><dd className="mt-2 flex gap-2 text-sm leading-relaxed text-mute"><Icon n="warn" className="mt-0.5 size-4.5 text-guest" />{trap}</dd></div>)}</dl>
+    <dl className="mt-8 grid gap-x-10 md:grid-cols-2">{TOPICS.map((id) => T.cards[id]).map(([name, what, where, trap]) => <div key={name} className="border-t border-line py-5"><dt className="text-lg font-semibold">{name}</dt><dd className="mt-1 leading-relaxed">{what} {where}</dd><dd className="mt-2 flex gap-2 text-sm leading-relaxed text-mute"><Icon n="warn" className="mt-0.5 size-4.5 text-guest" />{trap}</dd></div>)}</dl>
   </main>;
 }

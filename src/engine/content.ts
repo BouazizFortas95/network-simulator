@@ -1,32 +1,32 @@
 import type { Action, Kind, Net } from './types';
 import { apply, emptyNet, ISP } from './net';
-import { reach, type Goal } from './goals';
+import { reach, type Goal, type Step } from './goals';
 
 export const WIFI = { ssid: 'Office', key: 'blue-cable-7' };
-const WEB = ISP.web, SITE = ISP.site, GW = '192.168.1.1';
+export const WEB = ISP.web, SITE = ISP.site, GW = '192.168.1.1';
 
 /** Builds a starting network from a list of placements and goals. */
-function setup(spots: [Kind, string][], goals: Goal[] = [], from: Net = emptyNet()): Net {
+export function setup(spots: [Kind, string][], goals: Goal[] = [], from: Net = emptyNet()): Net {
   for (const [kind, spot] of spots) { const r = apply(from, { t: 'place', kind, spot }); if (!r.ok) throw new Error(`${kind} ${spot}: ${r.code}`); from = r.net; }
   return reach(from, goals);
 }
-const manual = (dev: string, last: number, extra = {}): Goal => ({ g: 'net', dev, net: { dhcp: false, ip: `192.168.1.${last}`, mask: 24, gw: '', dns: '', ...extra } });
-const auto = (dev: string): Goal => ({ g: 'net', dev, net: { dhcp: true } });
-const wire = (a: string, b: string): Goal => ({ g: 'link', a, b });
-const test = (from: string, to: string, ok = true): Goal => ({ g: 'ping', from, to, ok });
+export const manual = (dev: string, last: number, extra = {}): Goal => ({ g: 'net', dev, net: { dhcp: false, ip: `192.168.1.${last}`, mask: 24, gw: '', dns: '', ...extra } });
+export const auto = (dev: string): Goal => ({ g: 'net', dev, net: { dhcp: true } });
+export const wire = (a: string, b: string): Goal => ({ g: 'link', a, b });
+export const test = (from: string, to: string, ok = true): Goal => ({ g: 'ping', from, to, ok });
 const can = (from: string, to: string, ok = true): Goal => ({ g: 'can', from, to, ok });
 
 /* Each mission starts where a tidy version of the previous one ended. */
-const three = () => setup([['switch', 'R3'], ['pc', 'D1'], ['pc', 'D2'], ['pc', 'D3']], [wire('pc1', 'switch1'), wire('pc2', 'switch1'), wire('pc3', 'switch1')]);
+export const three = () => setup([['switch', 'R3'], ['pc', 'D1'], ['pc', 'D2'], ['pc', 'D3']], [wire('pc1', 'switch1'), wire('pc2', 'switch1'), wire('pc3', 'switch1')]);
 const routed = () => setup([['router', 'R2']], [wire('router1:lan1', 'switch1'), { g: 'lan', dev: 'router1', which: 'lan1', lan: { dhcp: true } }, auto('pc1'), auto('pc2'), auto('pc3')], three());
-const connected = () => setup([['ont', 'ont']], [wire('isp1', 'ont1:fiber'), wire('ont1:lan', 'router1:wan')], routed());
+export const connected = () => setup([['ont', 'ont']], [wire('isp1', 'ont1:fiber'), wire('ont1:lan', 'router1:wan')], routed());
 const wireless = () => setup([['ap', 'W1'], ['laptop', 'D4']], [wire('ap1', 'switch1'), { g: 'wifi', dev: 'ap1', ...WIFI }, { g: 'wifi', dev: 'laptop1', ...WIFI }], connected());
-const staffed = () => setup([['printer', 'D5'], ['server', 'R4']], [wire('printer1', 'switch1'), wire('server1', 'switch1'),
+export const staffed = () => setup([['printer', 'D5'], ['server', 'R4']], [wire('printer1', 'switch1'), wire('server1', 'switch1'),
   manual('printer1', 20, { gw: GW, dns: GW }), manual('server1', 21, { gw: GW, dns: GW })], wireless());
 
 const unplug = (n: Net, ...ids: string[]) => ({ ...n, links: n.links.filter((l) => !ids.includes(l.a.dev) && !ids.includes(l.b.dev)) });
 
-export interface Mission { id: string; par: number; start: () => Net; steps: Goal[] }
+export interface Mission { id: string; par: number; start: () => Net; steps: Step[] }
 export const MISSIONS: Mission[] = [
   { id: 'cable', par: 180, start: () => setup([['pc', 'D1'], ['pc', 'D2']], [manual('pc2', 11)]),
     steps: [{ g: 'has', kind: 'switch' }, wire('pc1', 'switch1'), wire('pc2', 'switch1'), { g: 'net', dev: 'pc1', net: { dhcp: false, ip: '192.168.1.10', mask: 24 } }, test('pc1', 'pc2')] },

@@ -15,6 +15,9 @@ export type Goal =
   | { g: 'wifi'; dev: string; ssid: string; key: string }
   /** The player runs this test. `ok: false` means the lesson expects it to fail. */
   | { g: 'ping'; from: string; to: string; ok: boolean }
+  /** The player points at the right device in the room, or picks the right answer (see QUESTIONS). */
+  | { g: 'find'; kind: Kind }
+  | { g: 'ask'; q: string }
   /** Requirements that are measured, not performed. */
   | { g: 'can'; from: string; to: string; ok: boolean }
   | { g: 'online'; kind: Kind; n: number }
@@ -22,10 +25,16 @@ export type Goal =
   | { g: 'secureWifi' }
   | { g: 'guests' }
   | { g: 'noLoop' };
+/** A step may open an introduction card first. `then` is work of the same kind that the game does afterwards. */
+export type Step = Goal & { card?: string; then?: Goal[] };
 
-/** Tests the player has run, as "from>to>ok". */
+/** What the player did in the current step: tests as "from>to>ok", devices found and questions answered as "find:kind" and "ask:id". */
 export type Log = string[];
 export const logKey = (from: string, to: string, ok: boolean) => `${from}>${to}>${ok}`;
+export const foundKey = (kind: Kind) => `find:${kind}`;
+export const askedKey = (q: string) => `ask:${q}`;
+/** Steps that leave no trace in the network. They are remembered in the log and cannot be undone. */
+const byLog = (g: Goal) => g.g === 'ping' || g.g === 'find' || g.g === 'ask';
 
 const ref = (r: Ref) => { const [d, p] = r.split(':'); return { d, p }; };
 const matches = (e: End, r: Ref) => { const { d, p } = ref(r); return e.dev === d && (!p || e.port === p); };
@@ -43,6 +52,8 @@ export function met(net: Net, goal: Goal, log: Log = []): boolean {
     case 'flag': return dev(net, goal.dev)?.[goal.key] === goal.v;
     case 'wifi': { const d = dev(net, goal.dev); return d?.ssid === goal.ssid && d.key === goal.key; }
     case 'ping': return log.includes(logKey(goal.from, goal.to, goal.ok));
+    case 'find': return log.includes(foundKey(goal.kind));
+    case 'ask': return log.includes(askedKey(goal.q));
     case 'can': return canPing(net, goal.from, targetIp(net, goal.to)) === goal.ok;
     case 'online': return net.devs.filter((d) => d.kind === goal.kind && online(net, d)).length >= goal.n;
     case 'fixed': {
@@ -62,13 +73,15 @@ export function met(net: Net, goal: Goal, log: Log = []): boolean {
  * A test may also give the result of a later step for the same pair: then the player worked ahead,
  * and the expected result can no longer be seen.
  */
-export function advance(net: Net, steps: Goal[], step: number, log: Log): { step: number; log: Log } {
-  const undone = steps.findIndex((g, i) => i < step && g.g !== 'ping' && !met(net, g));
-  if (undone >= 0) return { step: undone, log: [] };
+export function advance(net: Net, steps: Step[], step: number, log: Log): { net: Net; step: number; log: Log } {
+  // A later step may set the same device again. Then the earlier settings are replaced, not undone.
+  const replaced = (g: Goal, i: number) => g.g === 'net' && steps.slice(i + 1, step + 1).some((x) => [x, ...(x.then ?? [])].some((y) => y.g === 'net' && y.dev === g.dev));
+  const undone = steps.findIndex((g, i) => i < step && !byLog(g) && !met(net, g) && !replaced(g, i));
+  if (undone >= 0) return { net, step: undone, log: [] };
   const ahead = (g: Goal, i: number) => g.g === 'ping' && log.includes(logKey(g.from, g.to, !g.ok)) && steps.some((x, j) => j > i && x.g === 'ping' && x.from === g.from && x.to === g.to && x.ok !== g.ok);
   // The log starts afresh with every step, so an old test never counts for a later one.
-  while (step < steps.length && (met(net, steps[step], log) || ahead(steps[step], step))) { step++; log = []; }
-  return { step, log };
+  while (step < steps.length && (met(net, steps[step], log) || ahead(steps[step], step))) { net = reach(net, steps[step].then ?? []); step++; log = []; }
+  return { net, step, log };
 }
 /** At least one device lives on the second network, reaches the internet, and cannot reach anything on the first. */
 function guestsApart(net: Net): boolean {

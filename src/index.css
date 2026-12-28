@@ -28,6 +28,7 @@ button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: 0.45
 .tag-at { position: absolute; left: 0; top: 0; will-change: transform; }
 .tag[data-off='true'] { background: #dfe4e4; color: #6d7b82; text-decoration: line-through; }
 .tag[data-want='true'] { background: #ffd95e; }
+.tag[data-ask='true'] { background: #ffd95e; min-width: 30px; padding: 3px 9px 4px; font-size: 15px; font-weight: 700; }
 .tag[data-on='true'] { background: var(--color-net); color: #fff; }
 .stopped { display: block; white-space: nowrap; border-radius: 6px; background: var(--color-bad); color: #fff; padding: 3px 9px; font: 600 12px var(--font-sans); translate: 0 26px; animation: rise 0.25s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }

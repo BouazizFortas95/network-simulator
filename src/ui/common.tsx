@@ -5,7 +5,7 @@ import { dicts } from '../i18n';
 export const useT = () => dicts[useGame((s) => s.lang)];
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const PATHS = {
-  back: 'M15 5l-7 7 7 7', close: 'M6 6l12 12M18 6L6 18', sound: 'M4 9v6h4l5 4V5L8 9H4M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12', mute: 'M4 9v6h4l5 4V5L8 9H4M17 9l5 6M22 9l-5 6', check: 'M5 12.5l4.500 4.500L19 7.500', arrow: 'M5 12h14M13 6l6 6-6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', grid: 'M4 4h16v16H4zM4 9.500h16M4 15h16M9.500 4v16M15 4v16', warn: 'M12 4l9.500 16h-19zM12 10v4.500M12 17.300v.01',
+  back: 'M15 5l-7 7 7 7', close: 'M6 6l12 12M18 6L6 18', sound: 'M4 9v6h4l5 4V5L8 9H4M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12', mute: 'M4 9v6h4l5 4V5L8 9H4M17 9l5 6M22 9l-5 6', check: 'M5 12.5l4.500 4.500L19 7.500', arrow: 'M5 12h14M13 6l6 6-6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', grid: 'M4 4h16v16H4zM4 9.500h16M4 15h16M9.500 4v16M15 4v16', down: 'M6 9l6 6 6-6', info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5.500M12 7.600v.01', warn: 'M12 4l9.500 16h-19zM12 10v4.500M12 17.300v.01',
   // Devices
   isp: 'M5 5h14v14H5zM9 10h6v4H9z', ont: 'M4 8h16v9H4zM8 13h.01M12 13h.01M16 13h.01M12 8V4', router: 'M3 12h18v7H3zM7 15.500h.01M11 15.500h.01M7 12V6M17 12V6', switch: 'M2.500 8h19v8h-19zM6 11v2M9.300 11v2M12.600 11v2M16 11v2', ap: 'M12 18h.01M8.500 14.500a5 5 0 0 1 7 0M5.500 11.200a9.500 9.500 0 0 1 13 0M2.800 8a13.500 13.500 0 0 1 18.400 0', pc: 'M3 4h13v10H3zM7 18h5M9.500 14v4M18.500 6h3v12h-3z', laptop: 'M5 5h14v10H5zM2.500 19h19l-2.500-4H5z', printer: 'M7 9V4h10v5M4 9h16v8H4zM8 14h8v6H8z', server: 'M4 4h16v7H4zM4 13h16v7H4zM8 7.500h.01M8 16.500h.01',
 };

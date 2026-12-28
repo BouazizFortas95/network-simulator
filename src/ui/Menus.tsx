@@ -1,15 +1,17 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useGame, type Mode } from '../store/game';
 import { BRIEFS, FAULTS, MISSIONS, office } from '../engine/content';
+import { finishedTiers, TIERS } from '../engine/tiers';
 import { clock, Icon, LangSwitch, Modal, SoundSwitch, Stars, useT } from './common';
 
 const Scene = lazy(() => document.fonts.load('600 24px "Readex Pro Variable"').catch(() => undefined).then(() => import('../scene/Scene')));
 
 export function Home() {
-  const T = useT(), { go, start, best, reset, ready } = useGame(), [ask, setAsk] = useState(false);
+  const T = useT(), { go, start, best, tiersDone, reset, ready } = useGame(), [ask, setAsk] = useState(false), rungs = finishedTiers(tiersDone, best).length;
   const net = useMemo(office, []);
   const count = (m: Mode) => Object.keys(best).filter((k) => k.startsWith(m + ':')).length;
   const rows: { name: string; text: string; note: string; run: () => void }[] = [
+    { name: T.ui.tiers, text: T.ui.tiersText, note: rungs ? `${rungs} / ${TIERS.length}` : '', run: () => go('tiers') },
     { name: T.ui.faults, text: T.ui.faultsText, note: count('fault') ? `${count('fault')} / ${FAULTS.length}` : '', run: () => go('list', 'fault') },
     { name: T.ui.exam, text: T.ui.examText, note: count('exam') ? `${count('exam')} / ${BRIEFS.length}` : '', run: () => go('list', 'exam') },
     { name: T.ui.lab, text: T.ui.labText, note: '', run: () => start('lab') },
@@ -27,7 +29,7 @@ export function Home() {
         </button>
         <ul className="mt-2 divide-y divide-line">{rows.map((r) => <li key={r.name}><button className="flex w-full items-center gap-4 rounded-lg px-5 py-3.5 text-start transition-colors hover:bg-wash" onClick={r.run}><span className="flex-1"><span className="block font-semibold">{r.name}</span><span className="block text-sm text-mute">{r.text}</span></span><span className="text-sm text-mute tabular-nums">{r.note}</span><Icon n="arrow" className="size-4.5 text-mute" /></button></li>)}</ul>
       </div>
-      {Object.keys(best).length > 0 && <button className="self-start text-sm text-mute underline underline-offset-4 hover:text-ink" onClick={() => setAsk(true)}>{T.ui.reset}</button>}
+      {(Object.keys(best).length > 0 || tiersDone.length > 0) && <button className="self-start text-sm text-mute underline underline-offset-4 hover:text-ink" onClick={() => setAsk(true)}>{T.ui.reset}</button>}
     </div>
     <div className="relative isolate order-1 min-h-0 bg-[#bccfd2] lg:order-2" aria-hidden dir="ltr"><Suspense fallback={null}><div className="absolute inset-0"><Scene net={net} demo /></div></Suspense>{!ready && <span className="absolute inset-0 m-auto size-8 animate-spin rounded-full border-4 border-white/60 border-t-net" />}</div>
     {ask && <Modal title={T.ui.reset} onClose={() => setAsk(false)}><p className="text-mute">{T.ui.resetAsk}</p><div className="mt-5 flex justify-end gap-2"><button className="btn" onClick={() => setAsk(false)}>{T.ui.cancel}</button><button className="btn-main !bg-bad" onClick={() => { reset(); setAsk(false); }}>{T.ui.erase}</button></div></Modal>}
