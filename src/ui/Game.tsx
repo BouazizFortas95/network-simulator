@@ -12,19 +12,27 @@ import { DevicePanel } from './Device';
 
 const KINDS: Kind[] = ['switch', 'router', 'ont', 'ap', 'pc', 'laptop', 'printer', 'server'];
 
+/** Empty the lab or load the example. In the top bar on a computer, in the panel on a phone. */
+function LabTools() {
+  const T = useT(), { set, start } = useGame(), [ask, setAsk] = useState<'labEmpty' | 'labOffice' | null>(null);
+  const load = () => { set({ lab: ask === 'labEmpty' ? emptyNet() : office() }); start('lab'); setAsk(null); };
+  return <>
+    {(['labEmpty', 'labOffice'] as const).map((k) => <button key={k} className="btn" onClick={() => setAsk(k)}>{T.ui[k]}</button>)}
+    {ask && <Modal title={T.ui[ask]} onClose={() => setAsk(null)}><p className="text-mute">{T.ui.labAsk}</p><div className="mt-5 flex justify-end gap-2"><button className="btn" onClick={() => setAsk(null)}>{T.ui.cancel}</button><button className="btn-main" onClick={load}>{T.ui.replace}</button></div></Modal>}
+  </>;
+}
+
 function Top() {
-  const T = useT(), { s, go, submit, set } = useGame(), [ask, setAsk] = useState(''); if (!s) return null;
+  const T = useT(), { s, go, submit } = useGame(), [ask, setAsk] = useState(''); if (!s) return null;
   const name = s.mode === 'mission' ? T.mission[s.ref].name : s.mode === 'fault' ? T.fault[s.ref].name : s.mode === 'exam' ? T.exam[s.ref].name : T.ui.lab;
-  const lab = (net: ReturnType<typeof office>) => { set({ lab: net }); useGame.getState().start('lab'); setAsk(''); };
   return <header className="flex items-center gap-2 border-b border-line bg-card px-2 py-1.5 [grid-area:top] sm:gap-4 sm:px-3">
     <button className="icon-btn" aria-label={s.mode === 'lab' ? T.ui.home : T.ui.all} onClick={() => (s.mode === 'lab' ? go('home') : go('list', s.mode))}><Icon n="back" /></button>
     <h1 className="min-w-0 flex-1 truncate text-lg">{name}</h1>
     {s.mode !== 'lab' && <dl className="flex gap-4 text-sm tabular-nums"><div className="flex items-baseline gap-1.5"><dt className="text-mute max-sm:sr-only">{T.ui.time}</dt><dd className="font-semibold">{clock(s.seconds)}</dd></div><div className="flex items-baseline gap-1.5 max-sm:hidden"><dt className="text-mute">{T.ui.mistakes}</dt><dd className="font-semibold">{s.mistakes}</dd></div></dl>}
     {s.mode === 'exam' && <button className="btn-main" onClick={() => setAsk('submit')}>{T.ui.submit}</button>}
-    {s.mode === 'lab' && <><button className="btn max-sm:hidden" onClick={() => setAsk('empty')}>{T.ui.labEmpty}</button><button className="btn max-sm:hidden" onClick={() => setAsk('office')}>{T.ui.labOffice}</button></>}
+    {s.mode === 'lab' && <div className="flex gap-2 max-sm:hidden sm:gap-4"><LabTools /></div>}
     <SoundSwitch /><span className="max-sm:hidden"><LangSwitch /></span>
     {ask === 'submit' && <Modal title={T.ui.submit} onClose={() => setAsk('')}><p className="text-mute">{T.ui.submitAsk}</p><div className="mt-5 flex justify-end gap-2"><button className="btn" onClick={() => setAsk('')}>{T.ui.cancel}</button><button className="btn-main" onClick={() => { setAsk(''); submit(); }}>{T.ui.submit}</button></div></Modal>}
-    {(ask === 'empty' || ask === 'office') && <Modal title={ask === 'empty' ? T.ui.labEmpty : T.ui.labOffice} onClose={() => setAsk('')}><p className="text-mute">{T.ui.labAsk}</p><div className="mt-5 flex justify-end gap-2"><button className="btn" onClick={() => setAsk('')}>{T.ui.cancel}</button><button className="btn-main" onClick={() => lab(ask === 'empty' ? emptyNet() : office())}>{T.ui.replace}</button></div></Modal>}
   </header>;
 }
 
@@ -66,6 +74,7 @@ function Equipment() {
       const want = goal?.g === 'has' && goal.kind === k;
       return <li key={k}><button disabled={full} onClick={() => set({ placing: k, cable: null })} className={`-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-wash ${want ? 'bg-[#fff1bd] hover:bg-[#ffe99a]' : ''}`}><Icon n={k as IconName} className="size-6 text-net" /><span className="min-w-0 flex-1 leading-tight"><span className="block text-sm font-medium">{T.kind[k]}</span><span className="block text-xs text-mute">{T.role[k]}</span></span><Icon n="plus" className="size-4 text-mute" /></button></li>; })}</ul></section>}
     <section className="border-t border-line px-4 py-3 first:border-0"><Title className="mb-1.5 text-[15px]">{T.ui.inRoom}</Title><ul>{net.devs.map((d) => { const ip = d.net && addrOf(net, A, d.id)?.ip; return <li key={d.id}><button className="-mx-2 flex min-h-10 w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 py-1 text-start hover:bg-wash" onClick={() => set({ sel: d.id })}><Icon n={d.kind as IconName} className={`size-5 ${d.on ? 'text-ink' : 'text-[#9aa8ad]'}`} /><span className="flex-1 text-sm font-medium">{devName(lang, d.id)}</span>{!d.on ? <span className="text-xs font-medium text-bad">{T.ui.off}</span> : d.net ? ip ? <span className="addr text-xs text-mute">{ip}</span> : <span className="text-xs font-medium text-bad">{T.ui.noAddress}</span> : null}</button></li>; })}</ul></section>
+    {s.mode === 'lab' && <section className="grid gap-2 border-t border-line px-4 py-3 sm:hidden"><LabTools /></section>}
   </div>;
 }
 

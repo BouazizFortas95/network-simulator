@@ -137,8 +137,10 @@ describe('exams', () => {
   for (const b of BRIEFS) it(b.id, () => {
     const done = reach(emptyNet(), b.solution);
     b.needs.forEach((g) => expect(met(done, g), g.g).toBe(true));
-    expect(examScore(done, b, 0, b.par).total).toBe(100); expect(examScore(emptyNet(), b, 0, 1).total).toBe(0);
-    expect(examScore(done, b, 3, b.par * 3).total).toBeLessThan(80);
+    const run = { mistakes: 0, hints: 0, seconds: b.par };
+    expect(examScore(done, b, run).total).toBe(100); expect(examScore(emptyNet(), b, { ...run, seconds: 1 }).total).toBe(0);
+    expect(examScore(done, b, { ...run, mistakes: 3, seconds: b.par * 3 }).total).toBeLessThan(80);
+    expect(examScore(done, b, { ...run, hints: 1 }).total).toBe(98); expect(examScore(done, b, { ...run, hints: 1 })).toEqual(examScore(done, b, { ...run, mistakes: 1 }));
   });
   it('stars never leave the scale and a clean run beats a messy one', () => {
     const clean = stars({ mistakes: 0, hints: 0, seconds: 60, par: 120 }), messy = stars({ mistakes: 30, hints: 9, seconds: 9999, par: 120 });

@@ -138,7 +138,7 @@ export const useGame = create<Game>((set, get) => {
     submit: () => {
       const { s } = get(); if (!s || s.mode !== 'exam' || s.status !== 'play') return;
       clearTimeout(flight);
-      const score = examScore(s.net, BRIEFS.find((b) => b.id === s.ref)!, s.mistakes, s.seconds);
+      const score = examScore(s.net, BRIEFS.find((b) => b.id === s.ref)!, s);
       record(`exam:${s.ref}`, score.total); set({ s: { ...s, status: 'done', score }, anim: null }); save(); sfx(score.total >= 60 ? 'win' : 'lost');
     },
     look: (v) => set((g) => ({ view: { v, n: g.view.n + 1 } })),
